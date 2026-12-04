@@ -29,11 +29,18 @@ def config(openapi_controller: Optional[Type[OpenAPIController]]) -> OpenAPIConf
 def test_default_redoc_cdn_urls(
     person_controller: Type[Controller], pet_controller: Type[Controller], config: OpenAPIConfig
 ) -> None:
-    default_redoc_version = "latest"
+    default_redoc_version = "v2.x"
     default_redoc_js_bundle = f"https://cdn.redoc.ly/redoc/{default_redoc_version}/bundles/redoc.standalone.js"
     with create_test_client([person_controller, pet_controller], openapi_config=config) as client:
         response = client.get("/schema/redoc")
         assert default_redoc_js_bundle in response.text
+
+
+def test_redoc_version(person_controller: Type[Controller], pet_controller: Type[Controller]) -> None:
+    config = OpenAPIConfig(title="Litestar API", version="1.0.0", render_plugins=[RedocRenderPlugin(version="v2.1.3")])
+    with create_test_client([person_controller, pet_controller], openapi_config=config) as client:
+        response = client.get("/schema/redoc")
+        assert "https://cdn.redoc.ly/redoc/v2.1.3/bundles/redoc.standalone.js" in response.text
 
 
 def test_default_swagger_ui_cdn_urls(
